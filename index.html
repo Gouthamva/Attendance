@@ -1,0 +1,363 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Attendance</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, sans-serif;
+  background: #f5f7fa;
+  color: #202938;
+  max-width: 480px;
+  margin: auto;
+  padding: 24px 16px;
+}
+
+.header {
+  margin-bottom: 22px;
+}
+
+.header h2 {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+}
+
+.header p {
+  color: #8993a3;
+  font-size: 14px;
+  margin-top: 5px;
+}
+
+.summary {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.summary-card {
+  flex: 1;
+  background: white;
+  padding: 15px;
+  border-radius: 12px;
+  border: 1px solid #edf0f3;
+}
+
+.summary-card span {
+  display: block;
+  color: #8993a3;
+  font-size: 13px;
+}
+
+.summary-card strong {
+  font-size: 23px;
+  display: block;
+  margin-top: 4px;
+}
+
+.present-count { color: #16a36a; }
+.absent-count { color: #e05252; }
+
+.card {
+  background: white;
+  border: 1px solid #edf0f3;
+  border-radius: 14px;
+  padding: 8px 15px;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.025);
+}
+
+.student-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 13px 2px;
+  border-bottom: 1px solid #f0f1f3;
+}
+
+.student-row:last-child {
+  border-bottom: none;
+}
+
+.student-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.student-info strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.student-info small {
+  font-size: 12px;
+  color: #929baa;
+}
+
+input[type="checkbox"] {
+  width: 21px;
+  height: 21px;
+  accent-color: #16a36a;
+  cursor: pointer;
+}
+
+.controls {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+select {
+  width: 100%;
+  padding: 13px;
+  background: white;
+  border: 1px solid #e4e8ed;
+  border-radius: 10px;
+  font-size: 14px;
+  color: #303a49;
+  outline: none;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  background: #16a36a;
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+.preview-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 23px 0 9px;
+}
+
+pre {
+  background: white;
+  border: 1px solid #edf0f3;
+  border-radius: 12px;
+  padding: 15px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #465161;
+}
+
+.footer {
+  text-align: center;
+  color: #a0a8b4;
+  font-size: 11px;
+  margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <h2>Daily Attendance</h2>
+  <p id="todayDate"></p>
+</div>
+
+<div class="summary">
+  <div class="summary-card">
+    <span>Present</span>
+    <strong class="present-count" id="presentCount">16</strong>
+  </div>
+
+  <div class="summary-card">
+    <span>Absent</span>
+    <strong class="absent-count" id="absentCount">0</strong>
+  </div>
+</div>
+
+<div class="card" id="studentList"></div>
+
+<div class="controls">
+  <select id="mode">
+    <option value="absentees">Show Absentees</option>
+    <option value="presentees">Show Presentees</option>
+    <option value="both">Show Both</option>
+  </select>
+
+  <button onclick="sendWhatsApp()">
+    Send via WhatsApp
+  </button>
+</div>
+
+<div class="preview-title">Message Preview</div>
+<pre id="preview"></pre>
+
+<div class="footer">
+  Daily Attendance Management
+</div>
+
+<script>
+
+// WhatsApp number (country code included, without +)
+const SIR_PHONE = "919642216559";
+
+// Student details
+const students = [
+  { roll: "25AH0101", name: "Prasanna" },
+  { roll: "25AH0102", name: "Spoorthi" },
+  { roll: "25AH0103", name: "Tejashwi" },
+  { roll: "25AH0104", name: "Harika" },
+  { roll: "25AH0105", name: "Rithwik" },
+  { roll: "25AH0106", name: "vamshi" },
+  { roll: "25AH0107", name: "Amrutha varshini" },
+  { roll: "25AH0108", name: "Sruthi" },
+  { roll: "25AH0109", name: "Deepali" },
+  { roll: "25AH0110", name: "Nihal" },
+  { roll: "25AH0111", name: "Maithri" },
+  { roll: "25AH0112", name: "Kalyan" },
+  { roll: "25AH0113", name: "Aakash" },
+  { roll: "25AH0114", name: "Gulhaz Sulthana" },
+  { roll: "25AH0115", name: "Sharavanthi" },
+  { roll: "25AH0117", name: "Goutham" }
+];
+
+const listDiv = document.getElementById("studentList");
+
+students.forEach((s, i) => {
+  listDiv.innerHTML += `
+    <div class="student-row">
+      <div class="student-info">
+        <strong>${s.name}</strong>
+        <small>${s.roll}</small>
+      </div>
+
+      <input
+        type="checkbox"
+        id="s_${i}"
+        checked
+        onchange="updatePreview()"
+      >
+    </div>
+  `;
+});
+
+function getGreeting() {
+  const hour = new Date().getHours();
+
+  if (hour < 12) return "Good morning sir,";
+  if (hour < 17) return "Good afternoon sir,";
+  return "Good evening sir,";
+}
+
+function getFormattedDate() {
+  return new Date().toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric"
+  });
+}
+
+function generateMessage() {
+
+  const present = [];
+  const absent = [];
+
+  students.forEach((s, i) => {
+    const checked = document.getElementById(`s_${i}`).checked;
+    const entry = `${s.roll} ${s.name}`;
+
+    checked ? present.push(entry) : absent.push(entry);
+  });
+
+  const mode = document.getElementById("mode").value;
+
+  let msg = `${getGreeting()}\nDate: ${getFormattedDate()}\n\n`;
+
+  if (mode === "absentees" || mode === "both") {
+    msg += `Absentees (${absent.length}):\n`;
+
+    msg += absent.length
+      ? absent.map((s, i) => `${i + 1}. ${s}`).join("\n")
+      : "None (All Present)";
+
+    msg += "\n\n";
+  }
+
+  if (mode === "presentees" || mode === "both") {
+    msg += `Presentees (${present.length}):\n`;
+
+    msg += present.length
+      ? present.map((s, i) => `${i + 1}. ${s}`).join("\n")
+      : "None";
+
+    msg += "\n\n";
+  }
+
+  msg += "Thank you sir.";
+
+  return msg;
+}
+
+function updatePreview() {
+
+  let present = 0;
+
+  students.forEach((s, i) => {
+    if (document.getElementById(`s_${i}`).checked) {
+      present++;
+    }
+  });
+
+  document.getElementById("presentCount").textContent = present;
+
+  document.getElementById("absentCount").textContent =
+    students.length - present;
+
+  document.getElementById("preview").textContent =
+    generateMessage();
+}
+
+function sendWhatsApp() {
+  const text = encodeURIComponent(generateMessage());
+
+  window.open(
+    `https://wa.me/${SIR_PHONE}?text=${text}`,
+    "_blank"
+  );
+}
+
+document.getElementById("mode").addEventListener(
+  "change",
+  updatePreview
+);
+
+document.getElementById("todayDate").textContent =
+  new Date().toLocaleDateString("en-GB", {
+    weekday: "long",
+    day: "2-digit",
+    month: "long",
+    year: "numeric"
+  });
+
+updatePreview();
+
+</script>
+
+</body>
+</html>
