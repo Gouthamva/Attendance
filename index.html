@@ -219,12 +219,12 @@ const SIR_PHONE = "919642216559";
 
 // Student details
 const students = [
-  { roll: "25AH0101", name: "Prasanna" },
+  { roll: "25AH0101","-", name: "Prasanna" },
   { roll: "25AH0102", name: "Spoorthi" },
   { roll: "25AH0103", name: "Tejashwi" },
   { roll: "25AH0104", name: "Harika" },
   { roll: "25AH0105", name: "Rithwik" },
-  { roll: "25AH0106", name: "vamshi" },
+  { roll: "25AH0106", name: "Vamshi" },
   { roll: "25AH0107", name: "Amrutha varshini" },
   { roll: "25AH0108", name: "Sruthi" },
   { roll: "25AH0109", name: "Deepali" },
@@ -260,9 +260,9 @@ students.forEach((s, i) => {
 function getGreeting() {
   const hour = new Date().getHours();
 
-  if (hour < 12) return "Good morning sir,";
-  if (hour < 17) return "Good afternoon sir,";
-  return "Good evening sir,";
+  if (hour < 12) return "Good Morning Sir,";
+  if (hour < 17) return "Good Afternoon Sir,";
+  return "Good Evening Sir,";
 }
 
 function getFormattedDate() {
@@ -309,7 +309,7 @@ function generateMessage() {
     msg += "\n\n";
   }
 
-  msg += "Thank you sir.";
+  msg += "Thank you Sir.";
 
   return msg;
 }
